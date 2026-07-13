@@ -1,0 +1,27 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // Debugs the .p8 file currently open in the editor, after a
+            // -noopt build of it (every source line stays steppable).
+            "type": "prog8-c64",
+            "request": "launch",
+            "name": "Debug current .p8 in VICE (no-opt)",
+            "program": "${file}",
+            "cwd": "${workspaceFolder}",
+            "stopOnEntry": true,
+            "preLaunchTask": "prog8: build (no-opt)"
+        },
+        {
+            // optimized build: faster code, but prog8c may fold some source
+            // lines away, so stepping can skip lines (see README).
+            "type": "prog8-c64",
+            "request": "launch",
+            "name": "Debug current .p8 in VICE",
+            "program": "${file}",
+            "cwd": "${workspaceFolder}",
+            "stopOnEntry": true,
+            "preLaunchTask": "prog8: build"
+        }
+    ]
+}

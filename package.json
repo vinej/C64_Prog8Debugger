@@ -1,0 +1,145 @@
+{
+    "name": "c64-prog8-debug",
+    "displayName": "C64 Prog8 Debugger",
+    "description": "Prog8 on the Commodore 64: source-level debugging via stock VICE's binary monitor, plus syntax highlighting and completions for .p8 files.",
+    "version": "0.1.0",
+    "publisher": "vinej",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/vinej/C64_Prog8Debugger"
+    },
+    "engines": {
+        "vscode": "^1.75.0"
+    },
+    "categories": [
+        "Debuggers",
+        "Programming Languages"
+    ],
+    "main": "./extension.js",
+    "activationEvents": [
+        "onLanguage:prog8"
+    ],
+    "contributes": {
+        "languages": [
+            {
+                "id": "prog8",
+                "aliases": [
+                    "Prog8",
+                    "prog8"
+                ],
+                "extensions": [
+                    ".p8"
+                ],
+                "configuration": "./language-configuration.json"
+            }
+        ],
+        "grammars": [
+            {
+                "language": "prog8",
+                "scopeName": "source.prog8",
+                "path": "./syntaxes/prog8.tmLanguage.json"
+            }
+        ],
+        "breakpoints": [
+            {
+                "language": "prog8"
+            }
+        ],
+        "debuggers": [
+            {
+                "type": "prog8-c64",
+                "label": "Prog8 C64 (VICE)",
+                "languages": [
+                    "prog8"
+                ],
+                "configurationAttributes": {
+                    "launch": {
+                        "required": [
+                            "program"
+                        ],
+                        "properties": {
+                            "program": {
+                                "type": "string",
+                                "description": "The .p8 source file that was compiled (top of the %import tree)."
+                            },
+                            "cwd": {
+                                "type": "string",
+                                "description": "Directory prog8c was run from; source paths in the generated asm are relative to it. Default: the program's folder (or its parent when the program is in examples/)."
+                            },
+                            "buildDir": {
+                                "type": "string",
+                                "description": "prog8c output directory. Default: <cwd>/build"
+                            },
+                            "asm": {
+                                "type": "string",
+                                "description": "Generated .asm. Default: <buildDir>/<program-stem>.asm"
+                            },
+                            "prg": {
+                                "type": "string",
+                                "description": "Compiled PRG. Default: <buildDir>/<program-stem>.prg"
+                            },
+                            "x64sc": {
+                                "type": "string",
+                                "description": "Path to stock VICE's x64sc.exe. Default: this repo's emulator\\bin\\x64sc.exe."
+                            },
+                            "config": {
+                                "type": "string",
+                                "description": "VICE config file, used to isolate the debug session from the user's global VICE settings. Default: this repo's emulator\\vice-c64debug.ini."
+                            },
+                            "stopOnEntry": {
+                                "type": "boolean",
+                                "description": "Break on the program's first statement.",
+                                "default": false
+                            },
+                            "syncBreakpoints": {
+                                "type": "boolean",
+                                "description": "Arm the program's %breakpoint directives as breakpoints.",
+                                "default": true
+                            },
+                            "host": {
+                                "type": "string",
+                                "default": "127.0.0.1"
+                            },
+                            "port": {
+                                "type": "number",
+                                "default": 6502
+                            },
+                            "python": {
+                                "type": "string",
+                                "description": "Python 3 interpreter used to run the adapter.",
+                                "default": "python"
+                            }
+                        }
+                    }
+                },
+                "initialConfigurations": [
+                    {
+                        "type": "prog8-c64",
+                        "request": "launch",
+                        "name": "Debug Prog8 program",
+                        "program": "${workspaceFolder}/examples/loop.p8",
+                        "cwd": "${workspaceFolder}",
+                        "stopOnEntry": true,
+                        "preLaunchTask": "prog8: build"
+                    }
+                ],
+                "configurationSnippets": [
+                    {
+                        "label": "Prog8 C64: Launch in VICE",
+                        "description": "Build with prog8c -target c64, run in stock VICE (x64sc), debug at .p8 source level",
+                        "body": {
+                            "type": "prog8-c64",
+                            "request": "launch",
+                            "name": "Debug ${1:program}.p8",
+                            "program": "^\"\\${workspaceFolder}/${1:program}.p8\"",
+                            "cwd": "^\"\\${workspaceFolder}\"",
+                            "stopOnEntry": true,
+                            "preLaunchTask": "prog8: build"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}
